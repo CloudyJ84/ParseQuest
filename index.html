@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParseQuest: The Seeker's Schema</title>
+    <!-- Tailwind CSS CDN for easy styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the game */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Dark background */
+            color: #e2e8f0; /* Light text */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to prevent overflow on smaller screens */
+            min-height: 100vh;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            background-color: #2d3748; /* Darker grey for container */
+            border-radius: 1rem; /* Rounded corners */
+            padding: 3.5rem; /* Increased padding */
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5); /* Deep shadow */
+            max-width: 960px; /* Increased max-width */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem; /* Slightly increased gap between sections */
+        }
+
+        h1, h2 {
+            font-weight: bold;
+            color: #63b3ed; /* Blue accent for titles */
+            text-align: center;
+            text-shadow: 0 0 8px rgba(99, 179, 237, 0.7);
+        }
+
+        h1 {
+            font-size: 4rem; /* Increased font size */
+            margin-bottom: 0.75rem; /* Adjusted margin */
+            letter-spacing: 0.07em; /* Slightly increased letter spacing */
+        }
+
+        h2 {
+            font-size: 2.25rem; /* Increased font size */
+            margin-bottom: 1.25rem; /* Adjusted margin */
+        }
+
+        p {
+            font-size: 1.05rem; /* Slightly increased paragraph font size */
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start; /* Align to top for multi-line inputs */
+            margin-bottom: 0.75rem;
+        }
+
+        .input-row label {
+            flex-basis: 140px; /* Increased fixed width for labels */
+            flex-shrink: 0;
+            font-weight: bold;
+            padding-top: 0.75rem; /* Align with input padding */
+        }
+
+        .input-row input[type="text"],
+        .input-row textarea,
+        .input-row select {
+            flex: 1;
+            padding: 0.85rem; /* Slightly increased input padding */
+            border-radius: 0.5rem;
+            border: 1px solid #4a5568;
+            background-color: #4a5568;
+            color: #e2e8f0;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-row input[type="text"]:focus,
+        .input-row textarea:focus,
+        .input-row select:focus {
+            border-color: #63b3ed;
+        }
+
+        .checkbox-group {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem; /* Slightly increased gap */
+            padding: 0.85rem; /* Slightly increased padding */
+            border-radius: 0.5rem;
+            border: 1px solid #4a5568;
+            background-color: #4a5568;
+        }
+
+        .checkbox-group label {
+            flex-basis: auto;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem; /* Slightly increased gap */
+            cursor: pointer;
+            padding-top: 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin: 0;
+            width: auto;
+            height: auto;
+            flex: none;
+        }
+
+        .nested-input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem; /* Slightly increased gap */
+            padding: 0.85rem; /* Slightly increased padding */
+            border-radius: 0.5rem;
+            border: 1px solid #4a5568;
+            background-color: #4a5568;
+        }
+
+        .nested-input-group div {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem; /* Slightly increased gap */
+        }
+
+        .nested-input-group label {
+            flex-basis: 90px; /* Slightly increased fixed width for nested labels */
+            flex-shrink: 0;
+            font-weight: normal;
+            padding-top: 0;
+        }
+
+        .btn-primary {
+            background-color: #48bb78;
+            color: white;
+            border: none;
+            padding: 0.85rem 1.75rem; /* Slightly increased padding */
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:hover {
+            background-color: #38a169;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #63b3ed;
+            color: white;
+            border: none;
+            padding: 0.85rem 1.75rem; /* Slightly increased padding */
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4299e1;
+            transform: translateY(-1px);
+        }
+
+        #json-output, #narrative-output {
+            background-color: #1a202c;
+            border-radius: 0.75rem;
+            padding: 1.75rem; /* Increased padding */
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+            font-size: 1rem; /* Slightly increased font size */
+            line-height: 1.5; /* Adjusted line height */
+            max-height: 350px; /* Increased max height */
+            overflow-y: auto;
+            border: 1px solid #4a5568;
+        }
+
+        #message-box {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        #message-box.success {
+            background-color: #48bb78;
+            color: white;
+        }
+
+        #message-box.error {
+            background-color: #e53e3e;
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            #game-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+            h2 {
+                font-size: 1.75rem;
+            }
+            p {
+                font-size: 0.95rem;
+            }
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+            .input-row label {
+                flex-basis: auto;
+            }
+            .nested-input-group label {
+                flex-basis: auto;
+            }
+            #json-output, #narrative-output {
+                font-size: 0.85rem;
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>ParseQuest</h1>
+        <h2>Level 1: The Seeker's Schema</h2>
+        <p class="text-center text-gray-400">
+            <strong>Objective:</strong> Create your unique character by defining key-value pairs. All attributes are listed below. Fill in the details to shape your character's JSON!
+        </p>
+
+        <div id="input-area" class="flex flex-col gap-3">
+            <!-- All input rows will be dynamically added here -->
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4 mt-4">
+            <button id="generate-character" class="btn-primary">Generate Character</button>
+            <button id="reset-game" class="btn-secondary">Reset Game</button>
+        </div>
+
+        <div id="message-box" class="hidden"></div>
+
+        <h3 class="text-xl font-bold text-blue-300 mt-6 text-center">Your Character JSON:</h3>
+        <pre id="json-output" class="text-gray-200"></pre>
+
+        <h3 class="text-xl font-bold text-blue-300 mt-6 text-center">Your Character's Narrative:</h3>
+        <div id="narrative-output" class="text-gray-200"></div>
+    </div>
+
+    <script>
+        // JavaScript for ParseQuest Level 1
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputArea = document.getElementById('input-area');
+            const generateButton = document.getElementById('generate-character');
+            const resetButton = document.getElementById('reset-game');
+            const jsonOutput = document.getElementById('json-output');
+            const narrativeOutput = document.getElementById('narrative-output');
+            const messageBox = document.getElementById('message-box');
+
+            // Define all attribute definitions with their type, label, and options/fields
+            const attributeDefinitions = {
+                "name": { type: "text", label: "Character Name", placeholder: "Enter your character's name" },
+                "species": {
+                    type: "select",
+                    label: "Species",
+                    options: ["Human", "Elf", "Dwarf", "Orc", "Goblin", "Cloud Serpent", "Data Sprite", "Synth-Golem", "Cyber-Phoenix"],
+                    placeholder: "Select your species"
+                },
+                "skills": {
+                    type: "checkboxes",
+                    label: "Skills",
+                    options: ["Camouflage", "Negotiation", "Data Weaving", "Logic Parsing", "Error Debugging", "Pattern Recognition", "Algorithmic Dance"],
+                    placeholder: "Select your skills"
+                },
+                "alignment": {
+                    type: "nested_select", // Changed to nested_select
+                    label: "Alignment",
+                    fields: {
+                        "morality": { label: "Morality", options: ["Lawful", "Neutral", "Chaotic"], placeholder: "Select Morality" },
+                        "method": { label: "Method", options: ["Good", "Neutral", "Evil"], placeholder: "Select Method" },
+                        "motivation": { label: "Motivation", options: ["Curiosity", "Power", "Justice", "Knowledge", "Order", "Chaos"], placeholder: "Select Motivation" }
+                    }
+                },
+                "origin": {
+                    type: "select",
+                    label: "Origin",
+                    options: ["Mistspire Caverns", "Silicon Spires", "Quantum Nexus", "Echoing Archives", "The Glitch Garden", "Binary Badlands"],
+                    placeholder: "Select your origin"
+                },
+                "goal": {
+                    type: "select",
+                    label: "Goal",
+                    options: ["To uncover forgotten languages hidden in machine code", "To restore lost data streams", "To master the art of data weaving", "To debug the cosmic algorithm", "To build a perfect digital world", "To find the ultimate parse tree"],
+                    placeholder: "Select your goal"
+                },
+                "backstory": { type: "textarea", label: "Backstory", placeholder: "Tell us about your character's past..." }
+            };
+
+            const allKeys = Object.keys(attributeDefinitions); // All keys are now fixed and displayed
+
+            /**
+             * Displays a message to the user in a dedicated message box.
+             * @param {string} message - The message to display.
+             * @param {string} type - 'success' or 'error' to style the message box.
+             */
+            function showMessage(message, type) {
+                messageBox.textContent = message;
+                messageBox.className = `block ${type === 'success' ? 'success' : 'error'}`;
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 5000);
+            }
+
+            /**
+             * Creates the appropriate input element(s) based on the attribute definition.
+             * @param {string} key - The key for the attribute.
+             * @param {Object} definition - The attribute definition from `attributeDefinitions`.
+             * @returns {HTMLElement} The created input element (input, textarea, select, div for checkboxes/nested).
+             */
+            function createValueInput(key, definition) {
+                let inputElement;
+
+                switch (definition.type) {
+                    case 'select':
+                        inputElement = document.createElement('select');
+                        inputElement.className = 'flex-1 p-2 rounded-md bg-gray-700 text-gray-200 border border-gray-600 focus:border-blue-400';
+                        inputElement.dataset.key = key; // Store key for parsing
+
+                        const defaultSelectOption = document.createElement('option');
+                        defaultSelectOption.value = '';
+                        defaultSelectOption.textContent = definition.placeholder || `Select ${definition.label}`;
+                        defaultSelectOption.disabled = true;
+                        defaultSelectOption.selected = true;
+                        inputElement.appendChild(defaultSelectOption);
+
+                        definition.options.forEach(optionValue => {
+                            const option = document.createElement('option');
+                            option.value = optionValue;
+                            option.textContent = optionValue;
+                            inputElement.appendChild(option);
+                        });
+                        break;
+                    case 'checkboxes':
+                        inputElement = document.createElement('div');
+                        inputElement.className = 'checkbox-group';
+                        inputElement.dataset.key = key; // Store key for parsing
+
+                        definition.options.forEach(optionValue => {
+                            const label = document.createElement('label');
+                            const checkbox = document.createElement('input');
+                            checkbox.type = 'checkbox';
+                            checkbox.value = optionValue;
+                            checkbox.className = 'form-checkbox text-blue-500 rounded';
+                            label.appendChild(checkbox);
+                            label.appendChild(document.createTextNode(optionValue));
+                            inputElement.appendChild(label);
+                        });
+                        break;
+                    case 'nested_select': // New case for nested dropdowns
+                        inputElement = document.createElement('div');
+                        inputElement.className = 'nested-input-group';
+                        inputElement.dataset.key = key; // Store key for parsing
+
+                        for (const subKey in definition.fields) {
+                            const subDefinition = definition.fields[subKey];
+                            const subRowDiv = document.createElement('div');
+                            const subLabel = document.createElement('label');
+                            subLabel.textContent = subDefinition.label + ':';
+                            const subSelect = document.createElement('select');
+                            subSelect.className = 'flex-1 p-2 rounded-md bg-gray-700 text-gray-200 border border-gray-600 focus:border-blue-400';
+                            subSelect.dataset.subKey = subKey; // Store sub-key for parsing
+
+                            const defaultSubOption = document.createElement('option');
+                            defaultSubOption.value = '';
+                            defaultSubOption.textContent = subDefinition.placeholder || `Select ${subDefinition.label}`;
+                            defaultSubOption.disabled = true;
+                            defaultSubOption.selected = true;
+                            subSelect.appendChild(defaultSubOption);
+
+                            subDefinition.options.forEach(optionValue => {
+                                const option = document.createElement('option');
+                                option.value = optionValue;
+                                option.textContent = optionValue;
+                                subSelect.appendChild(option);
+                            });
+
+                            subRowDiv.appendChild(subLabel);
+                            subRowDiv.appendChild(subSelect);
+                            inputElement.appendChild(subRowDiv);
+                        }
+                        break;
+                    case 'textarea':
+                        inputElement = document.createElement('textarea');
+                        inputElement.className = 'flex-1 p-2 rounded-md bg-gray-700 text-gray-200 border border-gray-600 focus:border-blue-400';
+                        inputElement.placeholder = definition.placeholder;
+                        inputElement.dataset.key = key; // Store key for parsing
+                        inputElement.rows = 3;
+                        break;
+                    case 'text':
+                    default:
+                        inputElement = document.createElement('input');
+                        inputElement.type = 'text';
+                        inputElement.className = 'flex-1 p-2 rounded-md bg-gray-700 text-gray-200 border border-gray-600 focus:border-blue-400';
+                        inputElement.placeholder = definition.placeholder;
+                        inputElement.dataset.key = key; // Store key for parsing
+                        break;
+                }
+                return inputElement;
+            }
+
+            /**
+             * Creates a full input row for a given attribute.
+             * @param {string} key - The attribute key.
+             */
+            function createAttributeRow(key) {
+                const definition = attributeDefinitions[key];
+                if (!definition) return;
+
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'input-row';
+                rowDiv.dataset.key = key; // Store the main key on the row
+
+                const label = document.createElement('label');
+                label.textContent = definition.label + ':';
+                rowDiv.appendChild(label);
+
+                const valueInput = createValueInput(key, definition);
+                rowDiv.appendChild(valueInput);
+
+                inputArea.appendChild(rowDiv);
+            }
+
+            /**
+             * Parses all input fields and constructs the character JSON object.
+             * @returns {Object} The constructed character JSON object, or null if there are errors.
+             */
+            function parseCharacterData() {
+                const character = {};
+                let hasError = false;
+
+                // Changed to for...of loop for better error handling and immediate exit
+                for (const key of allKeys) {
+                    const definition = attributeDefinitions[key];
+                    let value;
+
+                    if (definition.type === 'checkboxes') {
+                        const checkedBoxes = inputArea.querySelectorAll(`[data-key="${key}"] input[type="checkbox"]:checked`);
+                        value = Array.from(checkedBoxes).map(cb => cb.value);
+                        // Skills can be empty, no error if none selected
+                    } else if (definition.type === 'select') {
+                        value = inputArea.querySelector(`select[data-key="${key}"]`).value.trim();
+                        if (!value && (key === 'species' || key === 'origin' || key === 'goal')) {
+                            showMessage(`Please select a value for "${definition.label}".`, 'error');
+                            hasError = true;
+                            break; // Exit the loop immediately on error
+                        }
+                    } else if (definition.type === 'nested_select') {
+                        const nestedObject = {};
+                        let nestedSubError = false; // Flag for nested errors
+                        const nestedSelects = inputArea.querySelectorAll(`[data-key="${key}"] select`);
+                        for (const select of nestedSelects) { // Changed to for...of loop for nested selects
+                            const subKey = select.dataset.subKey;
+                            const subValue = select.value.trim();
+                            if (!subValue) {
+                                showMessage(`Please select a value for all parts of "${definition.label}".`, 'error');
+                                hasError = true;
+                                nestedSubError = true;
+                                break; // Exit inner loop
+                            }
+                            nestedObject[subKey] = subValue;
+                        }
+                        if (nestedSubError) {
+                            break; // Exit outer loop if nested error occurred
+                        }
+                        value = nestedObject;
+                    } else if (definition.type === 'textarea') {
+                        value = inputArea.querySelector(`textarea[data-key="${key}"]`).value.trim();
+                        // Backstory can be empty
+                    } else { // text type (name)
+                        value = inputArea.querySelector(`input[data-key="${key}"]`).value.trim();
+                        if (!value && key === 'name') {
+                            showMessage(`Please enter a value for "${definition.label}".`, 'error');
+                            hasError = true;
+                            break; // Exit the loop immediately on error
+                        }
+                    }
+
+                    // Only add to character if no error has occurred so far for this key
+                    if (!hasError) {
+                        if (value !== '' && (Array.isArray(value) ? value.length > 0 : true)) {
+                            character[key] = value;
+                        } else if (definition.type === 'nested_select' && Object.keys(value).length > 0) {
+                             character[key] = value;
+                        }
+                    }
+                }
+
+                return hasError ? null : character;
+            }
+
+
+            /**
+             * Generates a narrative description based on the character's JSON data.
+             * This is a simple template-based generator for Level 1.
+             * @param {Object} characterData - The JSON object representing the character.
+             * @returns {string} The narrative description.
+             */
+            function generateNarrative(characterData) {
+                if (Object.keys(characterData).length === 0) {
+                    return "Start building your character to see their story emerge!";
+                }
+
+                const name = characterData.name || "A mysterious adventurer";
+                const species = characterData.species || "an unknown species";
+                const origin = characterData.origin || "an unknown realm";
+                const goal = characterData.goal || "a destiny yet unwritten";
+                const skills = Array.isArray(characterData.skills) && characterData.skills.length > 0
+                    ? characterData.skills.map(s => `"${s}"`).join(', ')
+                    : null;
+                const backstory = characterData.backstory || null;
+
+                let narrativeParts = [];
+
+                // Introduction
+                const intros = [
+                    `From the depths of ${origin}, a formidable ${species} known as ${name} steps forth.`,
+                    `Behold ${name}, a ${species} hailing from the enigmatic ${origin}.`,
+                    `In the digital tapestry, ${name}, a ${species} from ${origin}, begins their tale.`,
+                    `Whispers carry the name ${name}, a ${species} born of ${origin}.`
+                ];
+                narrativeParts.push(intros[Math.floor(Math.random() * intros.length)]);
+
+                // Alignment
+                if (characterData.alignment && Object.keys(characterData.alignment).length > 0) {
+                    const { morality, method, motivation } = characterData.alignment;
+                    if (morality && method && motivation) {
+                        const alignmentPhrases = [
+                            `Their moral compass is defined by ${morality} morality, ${method} methods, and a driving ${motivation} motivation.`,
+                            `They operate with a ${morality} sense of justice, employing ${method} approaches, fueled by ${motivation}.`,
+                            `Guided by ${morality} principles, their actions are ${method}, and their true drive is ${motivation}.`
+                        ];
+                        narrativeParts.push(alignmentPhrases[Math.floor(Math.random() * alignmentPhrases.length)]);
+                    }
+                }
+
+                // Skills
+                if (skills) {
+                    const skillPhrases = [
+                        `Their prowess is evident in their mastery of ${skills}.`,
+                        `They are renowned for their exceptional abilities in ${skills}.`,
+                        `With practiced precision, they demonstrate expertise in ${skills}.`
+                    ];
+                    narrativeParts.push(skillPhrases[Math.floor(Math.random() * skillPhrases.length)]);
+                }
+
+                // Goal
+                const goalPhrases = [
+                    `Their ultimate quest: ${goal}.`,
+                    `Driven by an insatiable desire, they seek to ${goal}.`,
+                    `A singular purpose propels them forward: ${goal}.`
+                ];
+                narrativeParts.push(goalPhrases[Math.floor(Math.random() * goalPhrases.length)]);
+
+                // Backstory
+                if (backstory) {
+                    const backstoryPhrases = [
+                        `Whispers of their past reveal: ${backstory}`,
+                        `Their history, etched in the digital currents, tells of: ${backstory}`,
+                        `A deeper look into their origins uncovers: ${backstory}`
+                    ];
+                    narrativeParts.push(backstoryPhrases[Math.floor(Math.random() * backstoryPhrases.length)]);
+                } else {
+                    narrativeParts.push(`Their history remains unwritten, a blank slate awaiting the grand parse.`);
+                }
+
+                // Conclusion
+                const conclusions = [
+                    `The data streams await their next move.`,
+                    `Their journey through the digital currents has only just begun.`,
+                    `What new schemas will they parse, what new data will they weave? Only time will tell.`
+                ];
+                narrativeParts.push(conclusions[Math.floor(Math.random() * conclusions.length)]);
+
+                return narrativeParts.join(' ').trim();
+            }
+
+            /**
+             * Handles the generation of character JSON and narrative.
+             */
+            generateButton.addEventListener('click', () => {
+                const characterData = parseCharacterData();
+                if (characterData) {
+                    try {
+                        jsonOutput.textContent = JSON.stringify(characterData, null, 2); // Pretty print JSON
+                        narrativeOutput.textContent = generateNarrative(characterData);
+                        showMessage('Character generated successfully!', 'success');
+                    } catch (e) {
+                        showMessage(`Error generating character: ${e.message}`, 'error');
+                        console.error(e);
+                    }
+                } else {
+                    jsonOutput.textContent = "Error: Please fix the issues above.";
+                    narrativeOutput.textContent = "Error: Cannot generate narrative due to input issues.";
+                }
+            });
+
+            /**
+             * Resets the game by clearing all input fields and output areas.
+             */
+            resetButton.addEventListener('click', () => {
+                inputArea.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+                inputArea.querySelectorAll('textarea').forEach(textarea => textarea.value = '');
+                inputArea.querySelectorAll('input[type="checkbox"]').forEach(checkbox => checkbox.checked = false);
+                inputArea.querySelectorAll('select').forEach(select => select.value = ''); // Reset selects
+                jsonOutput.textContent = '';
+                narrativeOutput.textContent = "Start building your character to see their story emerge!";
+                showMessage('Game reset!', 'success');
+            });
+
+            /**
+             * Initializes the game by adding all fixed attribute rows.
+             */
+            function initializeGame() {
+                allKeys.forEach(key => createAttributeRow(key));
+            }
+
+            // Initialize the game when the page loads
+            initializeGame();
+        });
+    </script>
+</body>
+</html>
